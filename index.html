@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Future Mind Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Prompt', sans-serif;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(120deg, #f5f7fa, #e4ecf5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  background: #fff;
+  width: 90%;
+  max-width: 720px;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.progress {
+  height: 8px;
+  background: #eee;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 25px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4facfe, #00f2fe);
+  transition: width 0.4s ease;
+}
+
+.question {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+
+.options button {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  background: #fafafa;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.options button:hover {
+  background: #eaf4ff;
+  border-color: #4facfe;
+}
+
+.result {
+  display: none;
+  text-align: center;
+}
+
+.result h2 {
+  margin-bottom: 10px;
+}
+
+.score {
+  font-size: 2.5em;
+  color: #4facfe;
+}
+
+.advice {
+  background: #f0f7ff;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.footer {
+  margin-top: 25px;
+  font-size: 0.9em;
+  color: #999;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Future Mind Quiz 🚀</h1>
+<div class="subtitle">แบบทดสอบแนวคิดอนาคตสำหรับสายดิจิทัล</div>
+
+<div class="progress">
+  <div class="progress-bar" id="progress"></div>
+</div>
+
+<div id="quiz">
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+</div>
+
+<div class="result" id="result">
+  <h2>ผลลัพธ์ของคุณ</h2>
+  <div class="score" id="score"></div>
+
+  <div class="advice" id="advice"></div>
+
+  <div class="footer">
+    🌱 ขอบคุณที่เล่นแบบทดสอบของเรา
+  </div>
+</div>
+
+</div>
+
+  <script>
+  const questions = [
+    { q: "ในอีก 10 ปีข้างหน้า ทักษะใดจะสำคัญที่สุด?", type: "future", correct: 1 },
+    { q: "เทคโนโลยีใดมีแนวโน้มเปลี่ยนโลกการทำงานมากที่สุด?", type: "tech", correct: 1 },
+    { q: "หากหุ่นยนต์ทำงานแทนมนุษย์มากขึ้น มนุษย์ควรทำอย่างไร?", type: "future", correct: 2 },
+    { q: "การเรียนรู้ในอนาคตจะเป็นแบบใดมากที่สุด?", type: "adapt", correct: 2 },
+    { q: "สิ่งใดเทคโนโลยีไม่สามารถแทนมนุษย์ได้ง่ายๆ?", type: "future", correct: 3 },
+    { q: "อาชีพในอนาคตควรมีลักษณะอย่างไร?", type: "adapt", correct: 1 },
+    { q: "หากโลกเปลี่ยนแปลงเร็ว สิ่งใดสำคัญที่สุด?", type: "adapt", correct: 1 },
+    { q: "เทคโนโลยีควรถูกใช้เพื่ออะไรในอนาคต?", type: "tech", correct: 2 },
+    { q: "คนแบบใดจะอยู่รอดในโลกอนาคต?", type: "future", correct: 2 },
+    { q: "อนาคตของคุณขึ้นอยู่กับอะไร?", type: "future", correct: 2 }
+  ];
+
+  const choices = [
+    ["การท่องจำ","การคิดวิเคราะห์","การเขียน","งานซ้ำ"],
+    ["เครื่องพิมพ์","AI","เครื่องคิดเลข","แฟกซ์"],
+    ["ต่อต้าน","หยุดเรียน","พัฒนาทักษะ","รอ"],
+    ["หนังสือ","ห้องเรียน","ออนไลน์+ปฏิบัติ","ไม่ต้องเรียน"],
+    ["ความคิดสร้างสรรค์","เห็นอกเห็นใจ","จริยธรรม","ถูกทุกข้อ"],
+    ["ทำซ้ำ","ใช้เทคโนโลยี","ไม่ปรับตัว","พึ่งเครื่อง"],
+    ["เน็ต","การปรับตัว","อายุ","เกรด"],
+    ["สะดวก","ควบคุม","คุณภาพชีวิต","บันเทิง"],
+    ["เก่ง","รวย","เรียนรู้","ไม่เปลี่ยน"],
+    ["โชค","เทคโนโลยี","การลงมือทำ","คนอื่น"]
+  ];
+
+  let index = 0;
+  let mindset = {
+    future: 0,
+    adapt: 0,
+    tech: 0
+  };
+
+  function showQuestion() {
+    document.getElementById("question").innerText = questions[index].q;
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    choices[index].forEach((text, i) => {
+      const btn = document.createElement("button");
+      btn.innerText = text;
+      btn.onclick = () => select(i);
+      options.appendChild(btn);
+    });
+
+    document.getElementById("progress").style.width =
+      ((index / questions.length) * 100) + "%";
+  }
+
+  function select(choice) {
+    if (choice === questions[index].correct) {
+      mindset[questions[index].type]++;
+    }
+
+    index++;
+    if (index < questions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    document.getElementById("progress").style.width = "100%";
+
+    let resultTitle = "";
+    let resultText = "";
+
+    if (mindset.future >= 4) {
+      resultTitle = "🚀 Future Thinker";
+      resultText = `
+      คุณเป็นคนที่มองไกล เข้าใจการเปลี่ยนแปลงของโลก  
+      เห็นคุณค่าของการเรียนรู้และการตัดสินใจด้วยตัวเอง  
+      เหมาะกับสายเทคโนโลยี นวัตกรรม และผู้นำในอนาคต
+      `;
+    } else if (mindset.adapt >= 3) {
+      resultTitle = "🌱 Adaptive Learner";
+      resultText = `
+      คุณเป็นคนปรับตัวเก่ง เปิดรับสิ่งใหม่  
+      พร้อมเรียนรู้และพัฒนาตัวเองตามโลกที่เปลี่ยนไป  
+      เหมาะกับสายดิจิทัลที่ต้องอัปเดตตลอดเวลา
+      `;
+    } else if (mindset.tech >= 3) {
+      resultTitle = "💡 Tech Aware";
+      resultText = `
+      คุณเข้าใจบทบาทของเทคโนโลยีในสังคม  
+      ใช้เทคโนโลยีอย่างมีเป้าหมาย  
+      หากพัฒนาเรื่องทักษะมนุษย์เพิ่ม จะยิ่งโดดเด่น
+      `;
+    } else {
+      resultTitle = "🧭 Needs Growth";
+      resultText = `
+      คุณอาจยังไม่คุ้นกับแนวคิดอนาคตมากนัก  
+      แต่ทุกคนเริ่มต้นจากจุดนี้ได้  
+      การเปิดใจ เรียนรู้ และลองสิ่งใหม่ คือก้าวแรกที่สำคัญ
+      `;
+    }
+
+    document.getElementById("score").innerText = resultTitle;
+    document.getElementById("advice").innerHTML =
+      "<strong>คำอธิบายตัวตน:</strong><br><br>" + resultText;
+  }
+
+  showQuestion();
+  </script>
